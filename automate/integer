@@ -1,0 +1,9 @@
+digraph {
+	S0 [label="État initial" shape=doublecircle]
+	S1 [label=Int shape=doublecircle]
+	S2 [label=Erreur]
+	S0 -> S0 [label=0]
+	S0 -> S1 [label="1-9"]
+	S1 -> S1 [label="(0-9)*"]
+	S1 -> S2 [label="Alpha | _"]
+}
