@@ -1,6 +1,0 @@
-digraph {
-	S0 [label="État initial"]
-	S1 [label=Commentaire]
-	S0 -> S1 [label="#"]
-	S1 -> S1 [label=Autre]
-}
