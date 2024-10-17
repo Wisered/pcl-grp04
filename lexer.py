@@ -1,3 +1,6 @@
+from Token import *
+from dico import *
+
 class Lexer:
     def __init__(self, code):
         self.code = code
@@ -19,7 +22,31 @@ class Lexer:
 
     #renvoi la liste de tokens correspondant au code source
     def tokenize(self):
-        return 0
+        while self.current_char is not None:
+            if self.current_char == ' ':
+                self.skip_whitespace()
+            elif self.current_char == '#':
+                self.skip_comment()
+            elif self.current_char == '\n':
+                self.handle_newline()
+            elif self.current_char.isalpha() or self.current_char == '_':
+                self.tokens.append(self.collect_identifier_or_keyword())
+            elif self.current_char.isdigit():
+                self.tokens.append(self.collect_integer())
+            elif self.current_char == '"':
+                self.tokens.append(self.collect_string())
+            elif self.current_char in SYMBOLS or self.current_char in ('<', '>', '!', '=', '/'):
+                self.tokens.append(self.collect_operator())
+            else:
+                self.error(f'Caractère inattendu {self.current_char!r} à la ligne {self.line}, colonne {self.column}')
+                
+        while len(self.indent_stack) > 1:
+            self.indent_stack.pop()
+            self.tokens.append(Token(TOKENS['END'], line=self.line, column=self.column))
+            
+        self.tokens.append(Token(TOKENS['EOF'], line=self.line, column=self.column))
+        
+        return self.tokens
 
     #ignore les espaces
     def skip_whitespace(self):
@@ -48,3 +75,6 @@ class Lexer:
     #récupère un symbole ou un opérateur
     def collect_symbol_or_operator(self):
         return 0
+
+    def error(self, message):
+        raise Exception(message)
