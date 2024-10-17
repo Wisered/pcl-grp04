@@ -1,3 +1,5 @@
+from dico import *
+
 class Token:
   def __init__(self, type_code, value=None, line=0, column=0):
     self.type_code = type_code
@@ -8,3 +10,9 @@ class Token:
   def __repr__(self):
     token_name = get_token_name(self.type_code)
     return f'Token({token_name}, {repr(self.value)}, line={self.line}, column={self.column})'
+
+  def get_token_name(token_code):
+    for name, code in TOKENS.items():
+      if code == token_code:
+        return name
+    return 'UNKNOWN_TOKEN'
