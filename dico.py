@@ -38,3 +38,13 @@ TOKENS = {
     'NEWLINE' : 36,
     'EOF' : 37
 }
+
+KEYWORDS = {
+    word: TOKENS[word]
+    for word in ['and', 'def', 'else', 'for', 'if', 'in', 'not', 'or', 'print', 'return', 'True', 'False', 'None']
+}
+
+SYMBOLS = {
+    symbol: TOKENS[symbol]
+    for symbol in ['+', '-', '*', '//', '%', '<=', '>=', '>', '<', '!=', '==', '=', '(', ')', '[', ']', ':', ',']
+}
