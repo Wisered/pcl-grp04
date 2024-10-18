@@ -36,7 +36,7 @@ class Lexer:
             elif self.current_char == '"':
                 self.tokens.append(self.collect_string())
             elif self.current_char in SYMBOLS or self.current_char in ('<', '>', '!', '=', '/'):
-                self.tokens.append(self.collect_operator())
+                self.tokens.append(self.collect_symbol_or_operator())
             else:
                 self.error(f'Caractère inattendu {self.current_char!r} à la ligne {self.line}, colonne {self.column}')
                 
