@@ -50,15 +50,30 @@ class Lexer:
 
     #ignore les espaces
     def skip_whitespace(self):
-        return 0
+        self.next()
 
     #ignore les commentaires
     def skip_comment(self):
-        return 0
+        while self.current_char is not None and self.current_char != '\n':
+            self.next()
 
     #gère les sauts de ligne et l'indentation (et donc la pile)
     def handle_newline(self):
-        return 0
+        self.next()
+        self.line += 1
+        self.column = 0
+        spaces = 0
+        while self.current_char == ' ':
+            spaces += 1
+            self.next()
+        if self.current_char is None:
+            return
+        if spaces > self.indent_stack[-1]:
+            self.indent_stack.append(spaces)
+            self.tokens.append(Token(TOKENS['BEGIN'], line=self.line, column=self.column))
+        while spaces < self.indent_stack[-1]:
+            self.indent_stack.pop()
+            self.tokens.append(Token(TOKENS['END'], line=self.line, column=self.column))
 
     #récupère un identificateur ou un mot clé
     def collect_identifier_or_keyword(self):
@@ -66,11 +81,27 @@ class Lexer:
 
     #récupère un entier
     def collect_integer(self):
-        return 0
+        if self.current_char == '0' :
+            self.tokens.append(Token(TOKENS['integer'], 0, line=self.line, column=self.column))
+            self.next()
+        else :
+            value = ""
+            while (self.current_char is not None and self.current_char in '0123456789'):
+                value += self.current_char
+                self.next()
+            print(value)
+            self.tokens.append(Token(TOKENS['integer'], int(value), line=self.line, column=self.column))
 
     #récupère une chaîne de caractères
     def collect_string(self):
-        return 0
+        self.next()
+        value = ""
+        while self.current_char is not None and self.current_char != '"':
+            value += self.current_char
+            self.next()
+        self.next()
+        print(value)
+        self.tokens.append(Token(TOKENS['string'], value, line=self.line, column=self.column))
 
     #récupère un symbole ou un opérateur
     def collect_symbol_or_operator(self):
