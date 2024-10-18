@@ -8,10 +8,10 @@ class Token:
     self.column = column
 
   def __repr__(self):
-    token_name = get_token_name(self.type_code)
+    token_name = self.get_token_name(self.type_code)
     return f'Token({token_name}, {repr(self.value)}, line={self.line}, column={self.column})'
 
-  def get_token_name(token_code):
+  def get_token_name(self, token_code):
     for name, code in TOKENS.items():
       if code == token_code:
         return name
