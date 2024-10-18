@@ -83,18 +83,26 @@ class Lexer:
             return
         if spaces > self.indent_stack[-1]:
             self.indent_stack.append(spaces)
-            self.tokens.append(Token(TOKENS['BEGIN'], line=self.line, column=self.column))
+            return Token(TOKENS['BEGIN'], line=self.line, column=self.column)
         while spaces < self.indent_stack[-1]:
             self.indent_stack.pop()
-            self.tokens.append(Token(TOKENS['END'], line=self.line, column=self.column))
+            return Token(TOKENS['END'], line=self.line, column=self.column)
 
     #récupère un identificateur ou un mot clé
     def collect_identifier_or_keyword(self):
-        return 0
+        value = ""
+        while self.current_char is not None and (self.current_char.isalnum() or self.current_char == '_'):
+            value += self.current_char
+            self.next()
+        if value in KEYWORDS:
+            return Token(TOKENS[value] ,value, line=self.line, column=self.column)
+        return Token(TOKENS['identifier'], value, line=self.line, column=self.column)
 
     #récupère un entier
     def collect_integer(self):
         if self.current_char == '0' :
+            if self.peek() in '0123456789' :
+                self.error(f'Entier invalide {self.current_char!r} à la ligne {self.line}, colonne {self.column}')
             self.tokens.append(Token(TOKENS['integer'], 0, line=self.line, column=self.column))
             self.next()
         else :
@@ -102,8 +110,7 @@ class Lexer:
             while (self.current_char is not None and self.current_char in '0123456789'):
                 value += self.current_char
                 self.next()
-            print(value)
-            self.tokens.append(Token(TOKENS['integer'], int(value), line=self.line, column=self.column))
+            return Token(TOKENS['integer'], int(value), line=self.line, column=self.column)
 
     #récupère une chaîne de caractères
     def collect_string(self):
@@ -113,8 +120,7 @@ class Lexer:
             value += self.current_char
             self.next()
         self.next()
-        print(value)
-        self.tokens.append(Token(TOKENS['string'], value, line=self.line, column=self.column))
+        return Token(TOKENS['string'], value, line=self.line, column=self.column)
 
     #récupère un symbole ou un opérateur
     def collect_symbol_or_operator(self):
