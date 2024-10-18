@@ -14,11 +14,24 @@ class Lexer:
 
     #avance au caractère suivant dans le code source
     def next(self):
-        return 0
+        self.position += 1
+        if self.position < len(self.code):
+            self.current_char = self.code[self.position]
+            if self.current_char == '\n':
+                self.line += 1
+                self.column = 0
+            else:
+                self.column += 1
+        else:
+            self.current_char = None
         
     #regarde le caractère suivant dans le code source
     def peek(self):
-        return 0
+        peek_pos = self.position + 1
+        if peek_pos < len(self.code):
+            return self.code[peek_pos]
+        else:
+            return None
 
     #renvoi la liste de tokens correspondant au code source
     def tokenize(self):
