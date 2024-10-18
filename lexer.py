@@ -71,6 +71,7 @@ class Lexer:
             self.next()
 
     #gère les sauts de ligne et l'indentation (et donc la pile)
+    # ne fonctionne pas !!!!!
     def handle_newline(self):
         self.next()
         self.line += 1
