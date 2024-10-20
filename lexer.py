@@ -125,7 +125,24 @@ class Lexer:
 
     #récupère un symbole ou un opérateur
     def collect_symbol_or_operator(self):
-        return 0
+        multi = ['==', '!=', '<=', '>=', '//']
+        simple = ['+', '=', '-', "*", '%', '<', '>', '(', ')', '[', ']', ':', ',']
+        peek = self.peek()
+        if peek is not None:
+            double = self.current_char + peek
+            if double in multi:
+                self.next()
+                self.next()
+                return Token(TOKENS[double], double, line=self.line, column=self.column)
+
+        if self.current_char in simple:
+            op = self.current_char
+            token = SYMBOLS[op]
+            self.next()
+            return Token(token, op, line=self.line, column=self.column)
+
+        self.error(f'Symbole ou opérateur inconnu à la ligne {self.line} et colonne {self.column}')
+
 
     def error(self, message):
         raise Exception(message)
