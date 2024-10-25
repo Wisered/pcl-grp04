@@ -63,15 +63,35 @@ class Lexer:
 
     #ignore les espaces
     def skip_whitespace(self):
-        return 0
+        while self.current_char is not None and self.current_char == ' ':
+            self.next()
 
     #ignore les commentaires
     def skip_comment(self):
-        return 0
+        while self.current_char is not None and self.current_char != '\n':
+            self.next()
 
     #gère les sauts de ligne et l'indentation (et donc la pile)
     def handle_newline(self):
-        return 0
+        self.tokens.append(Token(TOKENS['NEWLINE'], line=self.line, column=self.column))
+        self.next()
+        indentation = 0
+
+        while self.current_char == ' ':
+            indentation += 1
+            self.next()
+
+        current_indent = self.indent_stack[-1]
+
+        if indentation > current_indent:
+            self.indent_stack.append(indentation)
+            self.tokens.append(Token(TOKENS['BEGIN'], line=self.line, column=self.column))
+        elif indentation < current_indent:
+            while len(self.indent_stack) > 1 and indentation < self.indent_stack[-1]:
+                self.indent_stack.pop()
+                self.tokens.append(Token(TOKENS['END'], line=self.line, column=self.column))
+            if indentation != self.indent_stack[-1]:
+                self.error(f'Erreur d\'indentation à la ligne {self.line}')
 
     #récupère un identificateur ou un mot clé
     def collect_identifier_or_keyword(self):
