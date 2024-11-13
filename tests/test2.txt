@@ -1,0 +1,7 @@
+def add_one(x) :
+ y = x + 1
+ if y > 0 :
+  return y
+
+if __name__ == "__main__" :
+ add_one(5)

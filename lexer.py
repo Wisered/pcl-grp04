@@ -93,21 +93,59 @@ class Lexer:
             if indentation != self.indent_stack[-1]:
                 self.error(f'Erreur d\'indentation à la ligne {self.line}')
 
-    #récupère un identificateur ou un mot clé
+     #récupère un identificateur ou un mot clé
     def collect_identifier_or_keyword(self):
-        return 0
+        value = ""
+        while self.current_char is not None and (self.current_char.isalnum() or self.current_char == '_'):
+            value += self.current_char
+            self.next()
+        if value in KEYWORDS:
+            return Token(TOKENS[value] ,value, line=self.line, column=self.column)
+        return Token(TOKENS['identifier'], value, line=self.line, column=self.column)
 
     #récupère un entier
     def collect_integer(self):
-        return 0
+        if self.current_char == '0' :
+            if self.peek() in '0123456789' :
+                self.error(f'Entier invalide {self.current_char!r} à la ligne {self.line}, colonne {self.column}')
+            self.tokens.append(Token(TOKENS['integer'], 0, line=self.line, column=self.column))
+            self.next()
+        else :
+            value = ""
+            while (self.current_char is not None and self.current_char in '0123456789'):
+                value += self.current_char
+                self.next()
+            return Token(TOKENS['integer'], int(value), line=self.line, column=self.column)
 
     #récupère une chaîne de caractères
     def collect_string(self):
-        return 0
+        self.next()
+        value = ""
+        while self.current_char is not None and self.current_char != '"':
+            value += self.current_char
+            self.next()
+        self.next()
+        return Token(TOKENS['string'], value, line=self.line, column=self.column)
 
     #récupère un symbole ou un opérateur
     def collect_symbol_or_operator(self):
-        return 0
+        multi = ['==', '!=', '<=', '>=', '//']
+        simple = ['+', '=', '-', "*", '%', '<', '>', '(', ')', '[', ']', ':', ',']
+        peek = self.peek()
+        if peek is not None:
+            double = self.current_char + peek
+            if double in multi:
+                self.next()
+                self.next()
+                return Token(TOKENS[double], double, line=self.line, column=self.column)
+
+        if self.current_char in simple:
+            op = self.current_char
+            token = SYMBOLS[op]
+            self.next()
+            return Token(token, op, line=self.line, column=self.column)
+
+        self.error(f'Symbole ou opérateur inconnu à la ligne {self.line} et colonne {self.column}')
 
     def error(self, message):
         raise Exception(message)
