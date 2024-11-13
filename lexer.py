@@ -108,8 +108,8 @@ class Lexer:
         if self.current_char == '0' :
             if self.peek() in '0123456789' :
                 self.error(f'Entier invalide {self.current_char!r} à la ligne {self.line}, colonne {self.column}')
-            self.tokens.append(Token(TOKENS['integer'], 0, line=self.line, column=self.column))
             self.next()
+            return Token(TOKENS['integer'], 0, line=self.line, column=self.column)
         else :
             value = ""
             while (self.current_char is not None and self.current_char in '0123456789'):
