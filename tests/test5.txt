@@ -1,0 +1,6 @@
+def multiply(x, y) :
+ result = x * y
+ return result
+
+if __name__ == "__main__" :
+ multiply(3, 7)
