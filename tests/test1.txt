@@ -1,9 +1,6 @@
- def f(x) :
-  y=x+1
-   if y == 3 :
-    return y
-
-
+def f(x) :
+ y=x+1
+ if y == 3 :
+  return y
 if __name__ == "__main__" :
  f(3)
-  
