@@ -1,361 +1,379 @@
 from Token import Token
-from dico import TOKENS
+from ast_nodes import *
+from token_constants import *
+import sys
 
 class Parser:
     def __init__(self, tokens):
         self.tokens = tokens
-        self.position = 0
-        if self.tokens:
-            self.current_token = self.tokens[self.position]
+        self.pos = 0
+        self.current_token = self.tokens[self.pos]
+
+    def error(self, message="Syntax error"):
+        raise Exception(f"{message} at line {self.current_token.line}, column {self.current_token.column}")
+
+    def consume(self, type_code):
+        if self.current_token.type_code == type_code:
+            self.pos += 1
+            if self.pos < len(self.tokens):
+                self.current_token = self.tokens[self.pos]
+            return True
         else:
-            self.current_token = Token(TOKENS['EOF'], line=0, column=0)
-        print(self.tokens)
+            return False
 
-    def advance(self):
-        self.position += 1
-        print(self.position, len(self.tokens))
-        print(self.current_token)
-        if self.position < len(self.tokens):
-            self.current_token = self.tokens[self.position]
+    def expect(self, type_code):
+        if self.consume(type_code):
+            return
         else:
-            # No more tokens; set current_token to EOF token
-            self.current_token = Token(TOKENS['EOF'], line=0, column=0)
+            expected_name = self.get_token_name(type_code)
+            actual_name = self.get_token_name(self.current_token.type_code)
+            self.error(f"Expected token {expected_name}, got {actual_name}")
 
-    def consume(self, expected_type):
-        if self.current_token.type_code == expected_type:
-            self.advance()
+    def get_token_name(self, type_code):
+        temp_token = Token(type_code)
+        return temp_token.get_token_name(type_code)
+
+    def peek(self):
+        peek_pos = self.pos + 1
+        if peek_pos < len(self.tokens):
+            return self.tokens[peek_pos]
         else:
-            self.error(f"Expected token type {self.get_token_name(expected_type)}, got {self.get_token_name(self.current_token.type_code)} at line {self.current_token.line}, column {self.current_token.column}")
-
-    def error(self, message):
-        raise Exception(message)
-
-    def get_token_name(self, token_code):
-        for name, code in TOKENS.items():
-            if code == token_code:
-                return name
-        return 'UNKNOWN_TOKEN'
+            return Token(EOF, None, self.current_token.line, self.current_token.column)
 
     def parse(self):
-        self.file()
+        return self.file()
 
-    # Grammar methods
+    # file -> N D S EOF
     def file(self):
         self.N()
-        self.D()
-        while self.current_token.type_code in self.first_of_stmt():
-            self.stmt()
-            self.S()
-        # Consume any trailing NEWLINE tokens
-        while self.current_token.type_code == TOKENS['NEWLINE']:
-            self.consume(TOKENS['NEWLINE'])
-        if self.current_token.type_code != TOKENS['EOF']:
-            self.error(f"Expected EOF, got {self.get_token_name(self.current_token.type_code)} at line {self.current_token.line}, column {self.current_token.column}")
+        definitions = self.D()
+        statements = self.S()
+        self.expect(EOF)
+        return Program(definitions=definitions, statements=statements)
 
+    # N -> NEWLINE | ε
     def N(self):
-        if self.current_token.type_code == TOKENS['NEWLINE']:
-            self.consume(TOKENS['NEWLINE'])
-        else:
-            pass  # Empty production
+        if self.current_token.type_code == NEWLINE:
+            self.consume(NEWLINE)
+        # epsilon sinon
 
+    # D -> DEF IDENTIFIER LPAREN I RPAREN COLON suite D | ε
     def D(self):
-        if self.current_token.type_code == TOKENS['def']:
-            self.consume(TOKENS['def'])
-            self.consume(TOKENS['identifier'])
-            self.consume(TOKENS['('])
-            self.I()
-            self.consume(TOKENS[')'])
-            self.consume(TOKENS[':'])
-            self.suite()
-            self.D()
-        else:
-            pass  # Empty production
+        definitions = []
+        while self.current_token.type_code == DEF:
+            self.consume(DEF)
+            if self.current_token.type_code != IDENTIFIER:
+                self.error("Expected function name after 'def'")
+            name = self.current_token.value
+            self.consume(IDENTIFIER)
+            self.expect(LPAREN)
+            params = self.I()
+            self.expect(RPAREN)
+            self.expect(COLON)
+            body = self.suite()
+            func_def = FunctionDef(name=name, params=params, body=body)
+            definitions.append(func_def)
+        return definitions
 
+    # I -> IDENTIFIER I_prime | ε
     def I(self):
-        if self.current_token.type_code == TOKENS['identifier']:
-            self.consume(TOKENS['identifier'])
-            self.I_prime()
-        else:
-            pass  # Empty production
+        params = []
+        if self.current_token.type_code == IDENTIFIER:
+            params.append(Identifier(self.current_token.value))
+            self.consume(IDENTIFIER)
+            params += self.I_prime()
+        return params
 
+    # I_prime -> COMMA IDENTIFIER I_prime | ε
     def I_prime(self):
-        if self.current_token.type_code == TOKENS[',']:
-            self.consume(TOKENS[','])
-            self.consume(TOKENS['identifier'])
-            self.I_prime()
-        else:
-            pass  # Empty production
+        params = []
+        while self.current_token.type_code == COMMA:
+            self.consume(COMMA)
+            if self.current_token.type_code != IDENTIFIER:
+                self.error("Expected identifier after ',' in parameter list")
+            params.append(Identifier(self.current_token.value))
+            self.consume(IDENTIFIER)
+        return params
 
+    # S -> stmt S | ε
     def S(self):
-        while self.current_token.type_code in self.first_of_stmt():
-            self.stmt()
-        # Empty production is handled by the while loop
+        statements = []
+        while self.current_token.type_code in (DEF, IF, FOR, RETURN, PRINT, IDENTIFIER, MINUS, NOT):
+            stmt = self.stmt()
+            statements.append(stmt)
+            if self.current_token.type_code == NEWLINE:
+                self.consume(NEWLINE)
+        return statements
 
+    # suite -> simple_stmt NEWLINE | NEWLINE BEGIN S END
     def suite(self):
-        if self.current_token.type_code == TOKENS['NEWLINE']:
-            self.consume(TOKENS['NEWLINE'])
-            self.consume(TOKENS['BEGIN'])
-            self.stmt()
-            self.S()
-            self.consume(TOKENS['END'])
+        if self.current_token.type_code == NEWLINE:
+            self.consume(NEWLINE)
+            if self.current_token.type_code == BEGIN:
+                self.consume(BEGIN)
+                body = self.S()
+                self.expect(END)
+                return body
+            else:
+                # suite = simple_stmt
+                stmt = self.simple_stmt()
+                self.expect(NEWLINE)
+                return [stmt]
         else:
-            self.simple_stmt()
-            self.consume(TOKENS['NEWLINE'])
+            self.error("Expected suite after ':'")
 
+    # stmt -> if_stmt | for_stmt | simple_stmt
     def stmt(self):
-        if self.current_token.type_code == TOKENS['if']:
-            self.consume(TOKENS['if'])
-            self.expr()
-            self.consume(TOKENS[':'])
-            self.suite()
-            self.stmt_seconde()
-        elif self.current_token.type_code == TOKENS['for']:
-            self.consume(TOKENS['for'])
-            self.consume(TOKENS['identifier'])
-            self.consume(TOKENS['in'])
-            self.expr()
-            self.consume(TOKENS[':'])
-            self.suite()
-        elif self.current_token.type_code in self.first_of_simple_stmt():
-            self.simple_stmt()
-            self.consume(TOKENS['NEWLINE'])
+        if self.current_token.type_code == IF:
+            return self.if_stmt()
+        elif self.current_token.type_code == FOR:
+            return self.for_stmt()
         else:
-            self.error("Invalid statement")
+            return self.simple_stmt()
 
+    # if_stmt -> IF expr COLON suite stmt_seconde
+    def if_stmt(self):
+        self.consume(IF)
+        condition = self.expr()
+        self.expect(COLON)
+        then_branch = self.suite()
+        else_branch = self.stmt_seconde()
+        return IfStatement(condition=condition, then_branch=then_branch, else_branch=else_branch)
+
+    # stmt_seconde -> ELSE COLON suite | ε
     def stmt_seconde(self):
-        if self.current_token.type_code == TOKENS['else']:
-            self.consume(TOKENS['else'])
-            self.consume(TOKENS[':'])
-            self.suite()
+        if self.current_token.type_code == ELSE:
+            self.consume(ELSE)
+            self.expect(COLON)
+            else_branch = self.suite()
+            return else_branch
         else:
-            pass  # Empty production
+            return None
 
+    # for_stmt -> FOR IDENTIFIER IN expr COLON suite
+    def for_stmt(self):
+        self.consume(FOR)
+        if self.current_token.type_code != IDENTIFIER:
+            self.error("Expected identifier after 'for'")
+        var = Identifier(self.current_token.value)
+        self.consume(IDENTIFIER)
+        self.expect(IN)
+        iterable = self.expr()
+        self.expect(COLON)
+        body = self.suite()
+        return ForStatement(var=var, iterable=iterable, body=body)
+
+    # simple_stmt -> assign_stmt | return_stmt | print_stmt | expr_stmt | unary_expr_stmt
     def simple_stmt(self):
-        if self.current_token.type_code == TOKENS['identifier']:
-            self.consume(TOKENS['identifier'])
-            self.test()
-        elif self.current_token.type_code == TOKENS['return']:
-            self.consume(TOKENS['return'])
-            self.expr()
-        elif self.current_token.type_code == TOKENS['print']:
-            self.consume(TOKENS['print'])
-            self.consume(TOKENS['('])
-            self.expr()
-            self.consume(TOKENS[')'])
-        elif self.current_token.type_code == TOKENS['-']:
-            self.consume(TOKENS['-'])
-            self.consume(TOKENS['identifier'])
-            self.expr_prime()
-            self.term_prime()
-            self.arith_expr_prime()
-            self.comp_expr_prime()
-            self.and_expr_prime()
-            self.or_expr_prime()
+        if self.current_token.type_code == IDENTIFIER:
+            # Utiliser peek pour déterminer si c'est une assignation ou une expression
+            next_token = self.peek()
+            if next_token.type_code == EQUAL:
+                return self.assign_stmt()
+            else:
+                return self.expr_stmt()
+        elif self.current_token.type_code == RETURN:
+            return self.return_stmt()
+        elif self.current_token.type_code == PRINT:
+            return self.print_stmt()
+        elif self.current_token.type_code in (MINUS, NOT):
+            return self.unary_expr_stmt()
         else:
-            self.error("Invalid simple statement")
+            return self.expr_stmt()
 
-    def test(self):
-        if self.current_token.type_code == TOKENS['=']:
-            self.consume(TOKENS['='])
-            self.expr()
+    # assign_stmt -> IDENTIFIER EQUAL expr
+    def assign_stmt(self):
+        target = Identifier(self.current_token.value)
+        self.consume(IDENTIFIER)
+        self.expect(EQUAL)
+        value = self.expr()
+        return AssignStatement(target=target, value=value)
+
+    # return_stmt -> RETURN expr
+    def return_stmt(self):
+        self.consume(RETURN)
+        expr_node = self.expr()
+        return ReturnStatement(expression=expr_node)
+
+    # print_stmt -> PRINT LPAREN expr RPAREN
+    def print_stmt(self):
+        self.consume(PRINT)
+        self.expect(LPAREN)
+        expr_node = self.expr()
+        self.expect(RPAREN)
+        return PrintStatement(expression=expr_node)
+
+    # unary_expr_stmt -> (MINUS | NOT) expr
+    def unary_expr_stmt(self):
+        if self.current_token.type_code == MINUS:
+            op = '-'
+            self.consume(MINUS)
+        elif self.current_token.type_code == NOT:
+            op = 'not'
+            self.consume(NOT)
         else:
-            self.expr_prime()
-            self.term_prime()
-            self.arith_expr_prime()
-            self.comp_expr_prime()
-            self.and_expr_prime()
-            self.or_expr_prime()
+            self.error("Expected unary operator")
+        operand = self.expr()
+        return UnaryOp(op=op, operand=operand)
 
+    # expr_stmt -> expr
+    def expr_stmt(self):
+        expr_node = self.expr()
+        return expr_node
+
+    # expr -> or_expr
     def expr(self):
-        self.or_expr()
+        return self.or_expr()
 
+    # or_expr -> and_expr (OR and_expr)*
     def or_expr(self):
-        self.and_expr()
-        self.or_expr_prime()
+        node = self.and_expr()
+        while self.current_token.type_code == OR:
+            op = 'or'
+            self.consume(OR)
+            right = self.and_expr()
+            node = BinaryOp(op=op, left=node, right=right)
+        return node
 
-    def or_expr_prime(self):
-        if self.current_token.type_code == TOKENS['or']:
-            self.consume(TOKENS['or'])
-            self.and_expr()
-            self.or_expr_prime()
-        else:
-            pass  # Empty production
-
+    # and_expr -> comp_expr (AND comp_expr)*
     def and_expr(self):
-        self.comp_expr()
-        self.and_expr_prime()
+        node = self.comp_expr()
+        while self.current_token.type_code == AND:
+            op = 'and'
+            self.consume(AND)
+            right = self.comp_expr()
+            node = BinaryOp(op=op, left=node, right=right)
+        return node
 
-    def and_expr_prime(self):
-        if self.current_token.type_code == TOKENS['and']:
-            self.consume(TOKENS['and'])
-            self.comp_expr()
-            self.and_expr_prime()
-        else:
-            pass  # Empty production
-
+    # comp_expr -> arith_expr (comp_op arith_expr)?
     def comp_expr(self):
-        self.arith_expr()
-        self.comp_expr_prime()
+        node = self.arith_expr()
+        if self.current_token.type_code in (LT, LE, GT, GE, EQ, NE):
+            op = self.comp_op()
+            right = self.arith_expr()
+            node = BinaryOp(op=op, left=node, right=right)
+        return node
 
-    def comp_expr_prime(self):
-        if self.current_token.type_code in self.comp_ops():
-            self.comp_op()
-            self.arith_expr()
-        else:
-            pass  # Empty production
-
+    # comp_op -> LT | LE | GT | GE | EQ | NE
     def comp_op(self):
-        if self.current_token.type_code in self.comp_ops():
-            self.consume(self.current_token.type_code)
+        token_type = self.current_token.type_code
+        op = self.current_token.value
+        if token_type in (LT, LE, GT, GE, EQ, NE):
+            self.consume(token_type)
+            return op
         else:
-            self.error("Expected comparison operator")
+            self.error("Invalid comparison operator")
 
+    # arith_expr -> term (arith_op term)*
     def arith_expr(self):
-        self.term()
-        self.arith_expr_prime()
+        node = self.term()
+        while self.current_token.type_code in (PLUS, MINUS):
+            op = self.arith_op()
+            right = self.term()
+            node = BinaryOp(op=op, left=node, right=right)
+        return node
 
-    def arith_expr_prime(self):
-        if self.current_token.type_code in self.arith_ops():
-            self.arith_op()
-            self.term()
-            self.arith_expr_prime()
-        else:
-            pass  # Empty production
-
+    # arith_op -> PLUS | MINUS
     def arith_op(self):
-        if self.current_token.type_code in self.arith_ops():
-            self.consume(self.current_token.type_code)
+        token_type = self.current_token.type_code
+        if token_type == PLUS:
+            op = '+'
+            self.consume(PLUS)
+        elif token_type == MINUS:
+            op = '-'
+            self.consume(MINUS)
         else:
-            self.error("Expected arithmetic operator")
+            self.error("Invalid arithmetic operator")
+        return op
 
+    # term -> factor (term_op factor)*
     def term(self):
-        self.factor()
-        self.term_prime()
+        node = self.factor()
+        while self.current_token.type_code in (TIMES, DIVIDE, MOD):
+            op = self.term_op()
+            right = self.factor()
+            node = BinaryOp(op=op, left=node, right=right)
+        return node
 
-    def term_prime(self):
-        if self.current_token.type_code in self.term_ops():
-            self.term_op()
-            self.factor()
-            self.term_prime()
-        else:
-            pass  # Empty production
-
+    # term_op -> TIMES | DIVIDE | MOD
     def term_op(self):
-        if self.current_token.type_code in self.term_ops():
-            self.consume(self.current_token.type_code)
+        token_type = self.current_token.type_code
+        if token_type == TIMES:
+            op = '*'
+            self.consume(TIMES)
+        elif token_type == DIVIDE:
+            op = '//'
+            self.consume(DIVIDE)
+        elif token_type == MOD:
+            op = '%'
+            self.consume(MOD)
         else:
-            self.error("Expected term operator")
+            self.error("Invalid term operator")
+        return op
 
+    # factor -> (MINUS | NOT) factor | primary
     def factor(self):
-        self.unary()
-        self.primary()
-
-    def unary(self):
-        if self.current_token.type_code == TOKENS['-']:
-            self.consume(TOKENS['-'])
+        if self.current_token.type_code == MINUS:
+            op = '-'
+            self.consume(MINUS)
+            operand = self.factor()
+            return UnaryOp(op=op, operand=operand)
+        elif self.current_token.type_code == NOT:
+            op = 'not'
+            self.consume(NOT)
+            operand = self.factor()
+            return UnaryOp(op=op, operand=operand)
         else:
-            pass  # Empty production
+            return self.primary()
 
+    # primary -> INTEGER | STRING | IDENTIFIER expr_prime | LPAREN expr RPAREN | LBRACKET E RBRACKET
     def primary(self):
-        if self.current_token.type_code in [TOKENS['integer'], TOKENS['string']]:
-            self.const()
-        elif self.current_token.type_code == TOKENS['identifier']:
-            self.consume(TOKENS['identifier'])
-            self.expr_prime()
-        elif self.current_token.type_code == TOKENS['(']:
-            self.consume(TOKENS['('])
-            self.expr()
-            self.consume(TOKENS[')'])
-        elif self.current_token.type_code == TOKENS['[']:
-            self.consume(TOKENS['['])
-            self.E()
-            self.consume(TOKENS[']'])
-        elif self.current_token.type_code == TOKENS['not']:
-            self.consume(TOKENS['not'])
-            self.primary()
+        token = self.current_token
+        if token.type_code == INTEGER:
+            value = int(token.value)
+            self.consume(INTEGER)
+            return Literal(value=value)
+        elif token.type_code == STRING:
+            # Le lexer retire déjà les guillemets, vérifiez si besoin
+            value = token.value.strip('"').strip("'")  # Supprimer les guillemets
+            self.consume(STRING)
+            return Literal(value=value)
+        elif token.type_code == IDENTIFIER:
+            ident = Identifier(token.value)
+            self.consume(IDENTIFIER)
+            if self.current_token.type_code == LPAREN:
+                args = self.expr_prime()
+                return Call(function=ident, arguments=args)
+            else:
+                return ident
+        elif token.type_code == LPAREN:
+            self.consume(LPAREN)
+            expr_node = self.expr()
+            self.expect(RPAREN)
+            return expr_node
+        elif token.type_code == LBRACKET:
+            self.consume(LBRACKET)
+            elements = self.E()
+            self.expect(RBRACKET)
+            return ListLiteral(elements=elements)
         else:
-            self.error("Invalid primary")
+            self.error("Invalid primary expression")
 
-    def const(self):
-        if self.current_token.type_code == TOKENS['integer']:
-            self.consume(TOKENS['integer'])
-        elif self.current_token.type_code == TOKENS['string']:
-            self.consume(TOKENS['string'])
-        else:
-            self.error("Expected constant")
-
+    # expr_prime -> LPAREN E RPAREN | ε
     def expr_prime(self):
-        if self.current_token.type_code == TOKENS['(']:
-            self.consume(TOKENS['('])
-            self.E()
-            self.consume(TOKENS[')'])
+        if self.current_token.type_code == LPAREN:
+            self.consume(LPAREN)
+            args = self.E()
+            self.expect(RPAREN)
+            return args
         else:
-            pass  # Empty production
+            return []
 
+    # E -> expr (COMMA expr)*
     def E(self):
-        if self.current_token.type_code in self.first_of_expr():
-            self.expr()
-            self.E_prime()
-        else:
-            pass  # Empty production
-
-    def E_prime(self):
-        if self.current_token.type_code == TOKENS[',']:
-            self.consume(TOKENS[','])
-            self.expr()
-            self.E_prime()
-        else:
-            pass  # Empty production
-
-    # Helper methods
-    def first_of_stmt(self):
-        return set([
-            TOKENS['identifier'],
-            TOKENS['return'],
-            TOKENS['print'],
-            TOKENS['-'],
-            TOKENS['if'],
-            TOKENS['for']
-        ])
-
-    def first_of_simple_stmt(self):
-        return set([
-            TOKENS['identifier'],
-            TOKENS['return'],
-            TOKENS['print'],
-            TOKENS['-']
-        ])
-
-    def first_of_expr(self):
-        return set([
-            TOKENS['integer'],
-            TOKENS['string'],
-            TOKENS['identifier'],
-            TOKENS['('],
-            TOKENS['['],
-            TOKENS['not'],
-            TOKENS['-'],
-        ])
-
-    def comp_ops(self):
-        return set([
-            TOKENS['<'],
-            TOKENS['<='],
-            TOKENS['>'],
-            TOKENS['>='],
-            TOKENS['=='],
-            TOKENS['!='],
-        ])
-
-    def arith_ops(self):
-        return set([
-            TOKENS['+'],
-            TOKENS['-'],
-        ])
-
-    def term_ops(self):
-        return set([
-            TOKENS['*'],
-            TOKENS['//'],
-            TOKENS['%'],
-        ])
+        exprs = []
+        exprs.append(self.expr())
+        while self.current_token.type_code == COMMA:
+            self.consume(COMMA)
+            exprs.append(self.expr())
+        return exprs
