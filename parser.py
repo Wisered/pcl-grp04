@@ -85,3 +85,48 @@ class Parser:
             if self.current_token.type_code != IDENTIFIER:
                 self.error("Expected identifier after ',' in parameter list")
             self.consume(IDENTIFIER)
+
+    # S -> stmt S | ε
+    def S(self):
+        while self.current_token.type_code in (DEF, IF, FOR, RETURN, PRINT, IDENTIFIER, MINUS, NOT):
+            self.stmt()
+            if self.current_token.type_code == NEWLINE:
+                self.consume(NEWLINE)
+
+    # suite -> simple_stmt NEWLINE | NEWLINE BEGIN S END
+    def suite(self):
+        if self.current_token.type_code == NEWLINE:
+            self.consume(NEWLINE)
+            if self.current_token.type_code == BEGIN:
+                self.consume(BEGIN)
+                self.S()
+                self.expect(END)
+            else:
+                self.simple_stmt()
+                self.expect(NEWLINE)
+        else:
+            self.error("Expected suite after ':'")
+
+    # stmt -> if_stmt | for_stmt | simple_stmt
+    def stmt(self):
+        if self.current_token.type_code == IF:
+            self.if_stmt()
+        elif self.current_token.type_code == FOR:
+            self.for_stmt()
+        else:
+            self.simple_stmt()
+
+    # if_stmt -> IF expr COLON suite stmt_seconde
+    def if_stmt(self):
+        self.consume(IF)
+        self.expr()
+        self.expect(COLON)
+        self.suite()
+        self.stmt_seconde()
+
+    # stmt_seconde -> ELSE COLON suite | ε
+    def stmt_seconde(self):
+        if self.current_token.type_code == ELSE:
+            self.consume(ELSE)
+            self.expect(COLON)
+            self.suite()
