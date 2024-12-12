@@ -45,4 +45,43 @@ class Parser:
 
     #Parse le fichier pour s'assurer que la liste des tokens respecte la grammaire
     def parse(self):
-        return None;
+        return self.file()
+
+    # file -> N D S EOF
+    def file(self):
+        self.N()
+        self.D()
+        self.S()
+        self.expect(EOF)
+
+    # N -> NEWLINE | ε
+    def N(self):
+        if self.current_token.type_code == NEWLINE:
+            self.consume(NEWLINE)
+
+    # D -> DEF IDENTIFIER LPAREN I RPAREN COLON suite D | ε
+    def D(self):
+        while self.current_token.type_code == DEF:
+            self.consume(DEF)
+            if self.current_token.type_code != IDENTIFIER:
+                self.error("Expected function name after 'def'")
+            self.consume(IDENTIFIER)
+            self.expect(LPAREN)
+            self.I()
+            self.expect(RPAREN)
+            self.expect(COLON)
+            self.suite()
+
+    # I -> IDENTIFIER I_prime | ε
+    def I(self):
+        if self.current_token.type_code == IDENTIFIER:
+            self.consume(IDENTIFIER)
+            self.I_prime()
+
+    # I_prime -> COMMA IDENTIFIER I_prime | ε
+    def I_prime(self):
+        while self.current_token.type_code == COMMA:
+            self.consume(COMMA)
+            if self.current_token.type_code != IDENTIFIER:
+                self.error("Expected identifier after ',' in parameter list")
+            self.consume(IDENTIFIER)
