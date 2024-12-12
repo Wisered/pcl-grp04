@@ -1,4 +1,5 @@
 from Token import Token
+from token_const import *
 
 class Parser:
     def __init__(self, tokens):
