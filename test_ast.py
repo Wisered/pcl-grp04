@@ -26,7 +26,7 @@ def draw_ast(node, graph=None, parent_id=None):
         label += f"\\nOp: {node.op}"
     elif isinstance(node, Call):
         label += f"\\nFunction: {node.function.name}"
-    elif isinstance(node, FunctionDef):  # Pour les définitions de fonction
+    elif isinstance(node, FunctionDef):
         label += f"\\nFunction Name: {node.name}"
 
     graph.node(node_id, label)
@@ -35,7 +35,21 @@ def draw_ast(node, graph=None, parent_id=None):
         graph.edge(parent_id, node_id)
 
     for attr_name, attr_value in vars(node).items():
-        if isinstance(attr_value, ASTNode):
+        if attr_name == "params" and isinstance(node, FunctionDef):
+            params_id = f"{node_id}_params"
+            graph.node(params_id, "Params")
+            graph.edge(node_id, params_id)
+            for param in attr_value:
+                if isinstance(param, ASTNode):
+                    draw_ast(param, graph, params_id)
+        elif attr_name == "body" and isinstance(node, FunctionDef):
+            body_id = f"{node_id}_body"
+            graph.node(body_id, "Body")
+            graph.edge(node_id, body_id)
+            for stmt in attr_value:
+                if isinstance(stmt, ASTNode):
+                    draw_ast(stmt, graph, body_id)
+        elif isinstance(attr_value, ASTNode):
             draw_ast(attr_value, graph, node_id)
         elif isinstance(attr_value, list):
             for child in attr_value:
