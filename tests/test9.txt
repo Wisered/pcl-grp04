@@ -4,6 +4,5 @@ def sum_upto(n) :
   sum = sum + n
   n = n - 1
  return sum
-
 if __name__ == "__main__" :
  sum_upto(4)

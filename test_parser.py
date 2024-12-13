@@ -2,7 +2,7 @@ from lexer import Lexer
 from parser import Parser
 
 def test():
-    with open("tests/test10.txt", "r") as f:
+    with open("tests/test12.txt", "r") as f:
         code = f.read()
     lexer = Lexer(code)
     tokens = lexer.tokenize()

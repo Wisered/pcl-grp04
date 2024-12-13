@@ -1,0 +1,3 @@
+def truc(n):
+ for in in range(n) :
+  print(i)

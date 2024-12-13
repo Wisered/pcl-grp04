@@ -1,0 +1,44 @@
+digraph {
+	rankdir=TB
+	4319835680 [label=Program]
+	4319835008 [label=FunctionDef]
+	4319835680 -> 4319835008
+	4319832992 [label="Identifier\nName: x"]
+	4319835008 -> 4319832992
+	4319834000 [label=AssignStatement]
+	4319835008 -> 4319834000
+	4319860752 [label="Identifier\nName: y"]
+	4319834000 -> 4319860752
+	4319833664 [label="BinaryOp\nOp: +"]
+	4319834000 -> 4319833664
+	4319861072 [label="Identifier\nName: x"]
+	4319833664 -> 4319861072
+	4319833328 [label="Literal\nValue: 1"]
+	4319833664 -> 4319833328
+	4319834672 [label=IfStatement]
+	4319835008 -> 4319834672
+	4319861712 [label="BinaryOp\nOp: =="]
+	4319834672 -> 4319861712
+	4320905072 [label="Identifier\nName: y"]
+	4319861712 -> 4320905072
+	4319861392 [label="Literal\nValue: 3"]
+	4319861712 -> 4319861392
+	4319834336 [label=ReturnStatement]
+	4319834672 -> 4319834336
+	4320904768 [label="Identifier\nName: y"]
+	4319834336 -> 4320904768
+	4319862672 [label=IfStatement]
+	4319835680 -> 4319862672
+	4319862352 [label="BinaryOp\nOp: =="]
+	4319862672 -> 4319862352
+	4320149040 [label="Identifier\nName: __name__"]
+	4319862352 -> 4320149040
+	4319862032 [label="Literal\nValue: __main__"]
+	4319862352 -> 4319862032
+	4319835344 [label="Call\nFunction: f"]
+	4319862672 -> 4319835344
+	4319750864 [label="Identifier\nName: f"]
+	4319835344 -> 4319750864
+	4320904464 [label="Literal\nValue: 3"]
+	4319835344 -> 4320904464
+}
