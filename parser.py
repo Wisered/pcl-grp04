@@ -208,3 +208,101 @@ class Parser:
         while self.current_token.type_code == AND:
             self.consume(AND)
             self.comp_expr()
+
+# comp_expr -> arith_expr (comp_op arith_expr)?
+    def comp_expr(self):
+        self.arith_expr()
+        if self.current_token.type_code in (LT, LE, GT, GE, EQ, NE):
+            self.comp_op()
+            self.arith_expr()
+
+    # comp_op -> LT | LE | GT | GE | EQ | NE
+    def comp_op(self):
+        token_type = self.current_token.type_code
+        if token_type in (LT, LE, GT, GE, EQ, NE):
+            self.consume(token_type)
+        else:
+            self.error("Invalid comparison operator")
+
+    # arith_expr -> term (arith_op term)*
+    def arith_expr(self):
+        self.term()
+        while self.current_token.type_code in (PLUS, MINUS):
+            self.arith_op()
+            self.term()
+
+    # arith_op -> PLUS | MINUS
+    def arith_op(self):
+        token_type = self.current_token.type_code
+        if token_type == PLUS:
+            self.consume(PLUS)
+        elif token_type == MINUS:
+            self.consume(MINUS)
+        else:
+            self.error("Invalid arithmetic operator")
+
+    # term -> factor (term_op factor)*
+    def term(self):
+        self.factor()
+        while self.current_token.type_code in (TIMES, DIVIDE, MOD):
+            self.term_op()
+            self.factor()
+
+    # term_op -> TIMES | DIVIDE | MOD
+    def term_op(self):
+        token_type = self.current_token.type_code
+        if token_type == TIMES:
+            self.consume(TIMES)
+        elif token_type == DIVIDE:
+            self.consume(DIVIDE)
+        elif token_type == MOD:
+            self.consume(MOD)
+        else:
+            self.error("Invalid term operator")
+
+    # factor -> (MINUS | NOT) factor | primary
+    def factor(self):
+        if self.current_token.type_code == MINUS:
+            self.consume(MINUS)
+            self.factor()
+        elif self.current_token.type_code == NOT:
+            self.consume(NOT)
+            self.factor()
+        else:
+            self.primary()
+
+    # primary -> INTEGER | STRING | IDENTIFIER expr_prime | LPAREN expr RPAREN | LBRACKET E RBRACKET
+    def primary(self):
+        token = self.current_token
+        if token.type_code == INTEGER:
+            self.consume(INTEGER)
+        elif token.type_code == STRING:
+            self.consume(STRING)
+        elif token.type_code == IDENTIFIER:
+            self.consume(IDENTIFIER)
+            if self.current_token.type_code == LPAREN:
+                self.expr_prime()
+        elif token.type_code == LPAREN:
+            self.consume(LPAREN)
+            self.expr()
+            self.expect(RPAREN)
+        elif token.type_code == LBRACKET:
+            self.consume(LBRACKET)
+            self.E()
+            self.expect(RBRACKET)
+        else:
+            self.error("Invalid primary expression")
+
+    # expr_prime -> LPAREN E RPAREN | Îµ
+    def expr_prime(self):
+        if self.current_token.type_code == LPAREN:
+            self.consume(LPAREN)
+            self.E()
+            self.expect(RPAREN)
+
+    # E -> expr (COMMA expr)*
+    def E(self):
+        self.expr()
+        while self.current_token.type_code == COMMA:
+            self.consume(COMMA)
+            self.expr()
