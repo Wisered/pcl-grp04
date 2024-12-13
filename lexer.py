@@ -11,6 +11,7 @@ class Lexer:
         self.indent_stack = [0]
         self.tokens = []
         self.next()
+        self.isInString = False 
 
     #avance au caractère suivant dans le code source
     def next(self):
@@ -58,12 +59,12 @@ class Lexer:
             self.tokens.append(Token(TOKENS['END'], line=self.line, column=self.column))
             
         self.tokens.append(Token(TOKENS['EOF'], line=self.line, column=self.column))
-        
         return self.tokens
 
     #ignore les espaces
     def skip_whitespace(self):
-        self.next()
+        while self.current_char is not None and self.current_char == ' ':
+            self.next()
 
     #ignore les commentaires
     def skip_comment(self):
@@ -71,25 +72,28 @@ class Lexer:
             self.next()
 
     #gère les sauts de ligne et l'indentation (et donc la pile)
-    # ne fonctionne pas !!!!!
     def handle_newline(self):
+        self.tokens.append(Token(TOKENS['NEWLINE'], line=self.line, column=self.column))
         self.next()
-        self.line += 1
-        self.column = 0
-        spaces = 0
-        while self.current_char == ' ':
-            spaces += 1
-            self.next()
-        if self.current_char is None:
-            return
-        if spaces > self.indent_stack[-1]:
-            self.indent_stack.append(spaces)
-            return Token(TOKENS['BEGIN'], line=self.line, column=self.column)
-        while spaces < self.indent_stack[-1]:
-            self.indent_stack.pop()
-            return Token(TOKENS['END'], line=self.line, column=self.column)
+        indentation = 0
 
-    #récupère un identificateur ou un mot clé
+        while self.current_char == ' ':
+            indentation += 1
+            self.next()
+
+        current_indent = self.indent_stack[-1]
+
+        if indentation > current_indent:
+            self.indent_stack.append(indentation)
+            self.tokens.append(Token(TOKENS['BEGIN'], line=self.line, column=self.column))
+        elif indentation < current_indent:
+            while len(self.indent_stack) > 1 and indentation < self.indent_stack[-1]:
+                self.indent_stack.pop()
+                self.tokens.append(Token(TOKENS['END'], line=self.line, column=self.column))
+            if indentation != self.indent_stack[-1]:
+                self.error(f"Erreur d'indentation à la ligne {self.line}")
+
+     #récupère un identificateur ou un mot clé
     def collect_identifier_or_keyword(self):
         value = ""
         while self.current_char is not None and (self.current_char.isalnum() or self.current_char == '_'):
@@ -102,24 +106,31 @@ class Lexer:
     #récupère un entier
     def collect_integer(self):
         if self.current_char == '0' :
-            if self.peek() in '0123456789' :
-                self.error(f'Entier invalide {self.current_char!r} à la ligne {self.line}, colonne {self.column}')
-            self.tokens.append(Token(TOKENS['integer'], 0, line=self.line, column=self.column))
+            if self.peek() in '0123456789' or self.peek().isalpha() or self.peek() == '_':
+                self.error(f'Entier invalide à la ligne {self.line}, colonne {self.column}')
             self.next()
+            return Token(TOKENS['integer'], 0, line=self.line, column=self.column)
         else :
             value = ""
             while (self.current_char is not None and self.current_char in '0123456789'):
+                if self.peek() is not None and not (self.peek() in '0123456789'):
+                    self.error(f'Entier invalide à la ligne {self.line}, colonne {self.column}')
                 value += self.current_char
                 self.next()
             return Token(TOKENS['integer'], int(value), line=self.line, column=self.column)
 
     #récupère une chaîne de caractères
     def collect_string(self):
+        last_gui = self.line
+        self.isInString = not self.isInString
         self.next()
         value = ""
         while self.current_char is not None and self.current_char != '"':
             value += self.current_char
             self.next()
+        if self.current_char is None and self.isInString:
+            self.error(f'Chaîne de caractères non fermée à la ligne {last_gui}')
+        self.isInString = not self.isInString
         self.next()
         return Token(TOKENS['string'], value, line=self.line, column=self.column)
 
@@ -142,7 +153,6 @@ class Lexer:
             return Token(token, op, line=self.line, column=self.column)
 
         self.error(f'Symbole ou opérateur inconnu à la ligne {self.line} et colonne {self.column}')
-
 
     def error(self, message):
         raise Exception(message)
