@@ -130,3 +130,81 @@ class Parser:
             self.consume(ELSE)
             self.expect(COLON)
             self.suite()
+
+    # for_stmt -> FOR IDENTIFIER IN expr COLON suite
+    def for_stmt(self):
+        self.consume(FOR)
+        if self.current_token.type_code != IDENTIFIER:
+            self.error("Expected identifier after 'for'")
+        self.consume(IDENTIFIER)
+        self.expect(IN)
+        self.expr()
+        self.expect(COLON)
+        self.suite()
+
+    # simple_stmt -> assign_stmt | return_stmt | print_stmt | expr_stmt | unary_expr_stmt
+    def simple_stmt(self):
+        if self.current_token.type_code == IDENTIFIER:
+            next_token = self.peek()
+            if next_token.type_code == EQUAL:
+                self.assign_stmt()
+            else:
+                self.expr_stmt()
+        elif self.current_token.type_code == RETURN:
+            self.return_stmt()
+        elif self.current_token.type_code == PRINT:
+            self.print_stmt()
+        elif self.current_token.type_code in (MINUS, NOT):
+            self.unary_expr_stmt()
+        else:
+            self.expr_stmt()
+
+    # assign_stmt -> IDENTIFIER EQUAL expr
+    def assign_stmt(self):
+        self.consume(IDENTIFIER)
+        self.expect(EQUAL)
+        self.expr()
+
+    # return_stmt -> RETURN expr
+    def return_stmt(self):
+        self.consume(RETURN)
+        self.expr()
+
+    # print_stmt -> PRINT LPAREN expr RPAREN
+    def print_stmt(self):
+        self.consume(PRINT)
+        self.expect(LPAREN)
+        self.expr()
+        self.expect(RPAREN)
+
+    # unary_expr_stmt -> (MINUS | NOT) expr
+    def unary_expr_stmt(self):
+        if self.current_token.type_code == MINUS:
+            self.consume(MINUS)
+        elif self.current_token.type_code == NOT:
+            self.consume(NOT)
+        else:
+            self.error("Expected unary operator")
+        self.expr()
+
+    # expr_stmt -> expr
+    def expr_stmt(self):
+        self.expr()
+
+    # expr -> or_expr
+    def expr(self):
+        self.or_expr()
+
+    # or_expr -> and_expr (OR and_expr)*
+    def or_expr(self):
+        self.and_expr()
+        while self.current_token.type_code == OR:
+            self.consume(OR)
+            self.and_expr()
+
+    # and_expr -> comp_expr (AND comp_expr)*
+    def and_expr(self):
+        self.comp_expr()
+        while self.current_token.type_code == AND:
+            self.consume(AND)
+            self.comp_expr()
