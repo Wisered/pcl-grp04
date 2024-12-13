@@ -13,12 +13,10 @@ def draw_ast(node, graph=None, parent_id=None):
     """
     if graph is None:
         graph = Digraph(format="png")
-        graph.attr(rankdir="TB")  # Organiser de haut en bas
+        graph.attr(rankdir="TB")
 
-    # Identifiant unique pour chaque nœud
     node_id = str(id(node))
 
-    # Étiquette pour le nœud (type de classe et détails principaux)
     label = type(node).__name__
     if isinstance(node, Identifier):
         label += f"\\nName: {node.name}"
@@ -28,26 +26,25 @@ def draw_ast(node, graph=None, parent_id=None):
         label += f"\\nOp: {node.op}"
     elif isinstance(node, Call):
         label += f"\\nFunction: {node.function.name}"
+    elif isinstance(node, FunctionDef):  # Pour les définitions de fonction
+        label += f"\\nFunction Name: {node.name}"
 
     graph.node(node_id, label)
 
-    # Connecter avec le parent si applicable
     if parent_id:
         graph.edge(parent_id, node_id)
 
-    # Parcourir les enfants récursivement
     for attr_name, attr_value in vars(node).items():
-        if isinstance(attr_value, ASTNode):  # Cas d'un nœud unique
+        if isinstance(attr_value, ASTNode):
             draw_ast(attr_value, graph, node_id)
-        elif isinstance(attr_value, list):  # Cas d'une liste de nœuds
+        elif isinstance(attr_value, list):
             for child in attr_value:
                 if isinstance(child, ASTNode):
                     draw_ast(child, graph, node_id)
 
     return graph
 
-# Exemple d'AST généré
-with open("tests/test1.txt", "r") as f:
+with open("tests/grostest.txt", "r") as f:
     code = f.read()
     lexer = Lexer(code)
     tokens = lexer.tokenize()
@@ -55,9 +52,7 @@ with open("tests/test1.txt", "r") as f:
     parser = Parser(tokens)
     try:
         ast = parser.parse()
+        graph = draw_ast(ast)
+        graph.render("ast/ast_graph")
     except Exception as e:
         print(e)
-
-# Générer et afficher l'AST
-graph = draw_ast(ast)
-graph.render("ast/ast_graph")  # Génère un fichier 'ast_graph.png'

@@ -43,11 +43,19 @@ class Parser:
     def parse(self):
         return self.file()
 
-    # file -> N D S EOF
+    # file -> (N | D | S)* EOF
     def file(self):
-        self.N()
-        definitions = self.D()
-        statements = self.S()
+        definitions = []
+        statements = []
+        
+        while self.current_token.type_code != EOF:
+            if self.current_token.type_code == NEWLINE:
+                self.consume(NEWLINE)
+            elif self.current_token.type_code == DEF:
+                definitions += self.D()
+            else:
+                statements += self.S()
+        
         self.expect(EOF)
         return Program(definitions=definitions, statements=statements)
 
@@ -342,8 +350,14 @@ class Parser:
             ident = Identifier(token.value)
             self.consume(IDENTIFIER)
             if self.current_token.type_code == LPAREN:
-                args = self.expr_prime()
-                return Call(function=ident, arguments=args)
+                self.consume(LPAREN)
+                if self.current_token.type_code == RPAREN:  # Cas d'appels avec parenthèses vides
+                    self.consume(RPAREN)
+                    return Call(function=ident, arguments=[])
+                else:
+                    args = self.E()
+                    self.expect(RPAREN)
+                    return Call(function=ident, arguments=args)
             else:
                 return ident
         elif token.type_code == LPAREN:
