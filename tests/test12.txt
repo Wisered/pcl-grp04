@@ -1,0 +1,3 @@
+def coucou(n) :
+ list = [1,n]
+ return list

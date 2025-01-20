@@ -2,6 +2,5 @@ def increment_if_positive(x) :
  if x > 0 :
   x = x + 1
  return x
-
 if __name__ == "__main__" :
  increment_if_positive(3)

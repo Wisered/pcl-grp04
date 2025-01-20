@@ -1,0 +1,14 @@
+digraph {
+	rankdir=TB
+	4318473792 [label=Program]
+	4318473456 [label=AssignStatement]
+	4318473792 -> 4318473456
+	4318473120 [label=IndexTarget]
+	4318473456 -> 4318473120
+	4318472448 [label="Identifier\nName: x"]
+	4318473120 -> 4318472448
+	4318472784 [label="Literal\nValue: 0"]
+	4318473120 -> 4318472784
+	4318581200 [label="Literal\nValue: 3"]
+	4318473456 -> 4318581200
+}

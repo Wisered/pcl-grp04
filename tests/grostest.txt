@@ -1,0 +1,21 @@
+def add(a, b):
+ c = 0
+ return (a + b) * c
+
+def factorial(n):
+ if n == 0:
+  return 1
+ else:
+  return n * factorial(n - 1)
+
+factorial(5)
+
+print(factorial(5))
+
+for i in [1, 2, 3]:
+ print(i)
+
+if 10 > 5:
+ print("10 is greater than 5")
+else:
+ print("This won't execute")

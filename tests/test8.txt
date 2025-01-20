@@ -2,6 +2,5 @@ def absolute_value(n) :
  if n < 0 :
   return -n
  return n
-
 if __name__ == "__main__" :
  absolute_value(-10)

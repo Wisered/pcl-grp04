@@ -1,3 +1,8 @@
-#Fonctin add_one
-def 1aohfeoui : # test
- return x+1
+def add_one(x) :
+ y = x + 1
+ if y > 0 :
+  return y
+
+if __name__ == "__main__" :
+ add_one(x)
+
