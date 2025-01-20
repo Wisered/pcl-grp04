@@ -58,7 +58,7 @@ def draw_ast(node, graph=None, parent_id=None):
 
     return graph
 
-with open("tests/grostest.txt", "r") as f:
+with open("tests/test4.txt", "r") as f:
     code = f.read()
     lexer = Lexer(code)
     tokens = lexer.tokenize()

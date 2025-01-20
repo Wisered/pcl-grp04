@@ -1,5 +1,1 @@
-def double(x) :
- y = x * 2
- return y
-if __name__ == "__main__" :
- double(10)
+x[0] = 3

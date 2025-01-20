@@ -97,9 +97,33 @@ class Call(ASTNode):
     def __repr__(self):
         return f"Call(function={self.function}, arguments={self.arguments})"
 
-class ListLiteral(ASTNode):
+class List(ASTNode):
     def __init__(self, elements):
         self.elements = elements                # Liste d'éléments
 
     def __repr__(self):
-        return f"ListLiteral(elements={self.elements})"
+        return f"List(elements={self.elements})"
+    
+class CallTarget(ASTNode):
+    def __init__(self, function, arguments):
+        self.function = function                # Fonction appelée
+        self.arguments = arguments              # Arguments de l'appel
+    
+    def __repr__(self):
+        return f"CallTarget(function={self.function}, arguments={self.arguments})"
+
+class IndexTarget(ASTNode):
+    def __init__(self, ident, index):
+        self.ident = ident                      # Identifiant de la liste
+        self.index = index                      # Index de l'élément
+
+    def __repr__(self):
+        return f"IndexTarget(ident={self.ident}, index={self.index})"
+    
+class Index(ASTNode):
+    def __init__(self, sequence, index):
+        self.sequence = sequence                      # Identifiant de la liste
+        self.index = index                      # Index de l'élément
+
+    def __repr__(self):
+        return f"Index(ident={self.sequence}, index={self.index})"

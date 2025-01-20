@@ -63,7 +63,6 @@ class Parser:
     def N(self):
         if self.current_token.type_code == NEWLINE:
             self.consume(NEWLINE)
-        # epsilon sinon
 
     # D -> DEF IDENTIFIER LPAREN I RPAREN COLON suite D | ε
     def D(self):
@@ -174,9 +173,8 @@ class Parser:
     # simple_stmt -> assign_stmt | return_stmt | print_stmt | expr_stmt | unary_expr_stmt
     def simple_stmt(self):
         if self.current_token.type_code == IDENTIFIER:
-            # Utiliser peek pour déterminer si c'est une assignation ou une expression
             next_token = self.peek()
-            if next_token.type_code == EQUAL:
+            if next_token.type_code == EQUAL or next_token.type_code == LBRACKET:
                 return self.assign_stmt()
             else:
                 return self.expr_stmt()
@@ -189,13 +187,28 @@ class Parser:
         else:
             return self.expr_stmt()
 
-    # assign_stmt -> IDENTIFIER EQUAL expr
+    # assign_stmt -> assign_target EQUAL expr
     def assign_stmt(self):
-        target = Identifier(self.current_token.value)
-        self.consume(IDENTIFIER)
+        target = self.assign_target()
         self.expect(EQUAL)
         value = self.expr()
         return AssignStatement(target=target, value=value)
+
+    # assign_target -> IDENTIFIER | IDENTIFIER LPAREN E RPAREN | IDENTIFIER LBRACKET E RBRACKET
+    def assign_target(self):
+        if self.current_token.type_code == IDENTIFIER:
+            ident = Identifier(self.current_token.value)
+            self.consume(IDENTIFIER)
+
+            if self.current_token.type_code == LBRACKET:
+                self.consume(LBRACKET)
+                index = self.expr()
+                self.expect(RBRACKET)
+                return IndexTarget(ident=ident, index=index)
+            else:
+                return ident
+        else:
+            self.error("Invalid assignment target")
 
     # return_stmt -> RETURN expr
     def return_stmt(self):
@@ -342,8 +355,7 @@ class Parser:
             self.consume(INTEGER)
             return Literal(value=value)
         elif token.type_code == STRING:
-            # Le lexer retire déjà les guillemets, vérifiez si besoin
-            value = token.value.strip('"').strip("'")  # Supprimer les guillemets
+            value = token.value.strip('"').strip("'")
             self.consume(STRING)
             return Literal(value=value)
         elif token.type_code == IDENTIFIER:
@@ -351,13 +363,18 @@ class Parser:
             self.consume(IDENTIFIER)
             if self.current_token.type_code == LPAREN:
                 self.consume(LPAREN)
-                if self.current_token.type_code == RPAREN:  # Cas d'appels avec parenthèses vides
+                if self.current_token.type_code == RPAREN:
                     self.consume(RPAREN)
                     return Call(function=ident, arguments=[])
                 else:
                     args = self.E()
                     self.expect(RPAREN)
                     return Call(function=ident, arguments=args)
+            elif self.current_token.type_code == LBRACKET:
+                self.consume(LBRACKET)
+                index = self.expr()
+                self.expect(RBRACKET)
+                return Index(sequence=ident, index=index)
             else:
                 return ident
         elif token.type_code == LPAREN:
@@ -367,9 +384,13 @@ class Parser:
             return expr_node
         elif token.type_code == LBRACKET:
             self.consume(LBRACKET)
-            elements = self.E()
-            self.expect(RBRACKET)
-            return ListLiteral(elements=elements)
+            if self.current_token.type_code == RBRACKET:
+                self.consume(RBRACKET)
+                return List(elements=[])
+            else:
+                elements = self.E()
+                self.expect(RBRACKET)
+                return List(elements=elements)
         else:
             self.error("Invalid primary expression")
 
