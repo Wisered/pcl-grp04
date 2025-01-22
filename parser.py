@@ -220,7 +220,7 @@ class Parser:
     def print_stmt(self):
         self.consume(PRINT)
         self.expect(LPAREN)
-        expr_node = self.expr()
+        expr_node = self.E()
         self.expect(RPAREN)
         return PrintStatement(expression=expr_node)
 
