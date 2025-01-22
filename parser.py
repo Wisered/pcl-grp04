@@ -8,9 +8,12 @@ class Parser:
         self.tokens = tokens
         self.pos = 0
         self.current_token = self.tokens[self.pos]
+        self.errors = []
 
     def error(self, message="Syntax error"):
-        raise Exception(f"{message} at line {self.current_token.line}, column {self.current_token.column}")
+        line = self.current_token.line
+        column = self.current_token.column
+        self.errors.append(f"Error at line {line if column != 0 else line-1}: {message}")
 
     def consume(self, type_code):
         if self.current_token.type_code == type_code:
@@ -28,6 +31,7 @@ class Parser:
             expected_name = self.get_token_name(type_code)
             actual_name = self.get_token_name(self.current_token.type_code)
             self.error(f"Expected token {expected_name}, got {actual_name}")
+            return
 
     def get_token_name(self, type_code):
         temp_token = Token(type_code)
@@ -41,7 +45,12 @@ class Parser:
             return Token(EOF, None, self.current_token.line, self.current_token.column)
 
     def parse(self):
-        return self.file()
+        res = self.file()
+        errors = []
+        if self.errors:
+            for error in self.errors:
+                errors.append(error)
+        return res, errors
 
     # file -> (N | D | S)* EOF
     def file(self):
@@ -71,6 +80,7 @@ class Parser:
             self.consume(DEF)
             if self.current_token.type_code != IDENTIFIER:
                 self.error("Expected function name after 'def'")
+                return definitions
             name = self.current_token.value
             self.consume(IDENTIFIER)
             self.expect(LPAREN)
@@ -98,6 +108,7 @@ class Parser:
             self.consume(COMMA)
             if self.current_token.type_code != IDENTIFIER:
                 self.error("Expected identifier after ',' in parameter list")
+                return params
             params.append(Identifier(self.current_token.value))
             self.consume(IDENTIFIER)
         return params
@@ -128,6 +139,7 @@ class Parser:
                 return [stmt]
         else:
             self.error("Expected suite after ':'")
+            return []
 
     # stmt -> if_stmt | for_stmt | simple_stmt
     def stmt(self):
@@ -162,6 +174,7 @@ class Parser:
         self.consume(FOR)
         if self.current_token.type_code != IDENTIFIER:
             self.error("Expected identifier after 'for'")
+            return 
         var = Identifier(self.current_token.value)
         self.consume(IDENTIFIER)
         self.expect(IN)
@@ -209,6 +222,7 @@ class Parser:
                 return ident
         else:
             self.error("Invalid assignment target")
+            return
 
     # return_stmt -> RETURN expr
     def return_stmt(self):
@@ -234,6 +248,7 @@ class Parser:
             self.consume(NOT)
         else:
             self.error("Expected unary operator")
+            return
         operand = self.expr()
         return UnaryOp(op=op, operand=operand)
 
@@ -284,6 +299,7 @@ class Parser:
             return op
         else:
             self.error("Invalid comparison operator")
+            return
 
     # arith_expr -> term (arith_op term)*
     def arith_expr(self):
@@ -305,6 +321,7 @@ class Parser:
             self.consume(MINUS)
         else:
             self.error("Invalid arithmetic operator")
+            return
         return op
 
     # term -> factor (term_op factor)*
@@ -330,6 +347,7 @@ class Parser:
             self.consume(MOD)
         else:
             self.error("Invalid term operator")
+            return
         return op
 
     # factor -> (MINUS | NOT) factor | primary
@@ -393,6 +411,7 @@ class Parser:
                 return List(elements=elements)
         else:
             self.error("Invalid primary expression")
+            return
 
     # expr_prime -> LPAREN E RPAREN | ε
     def expr_prime(self):

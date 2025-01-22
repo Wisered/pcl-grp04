@@ -117,7 +117,10 @@ with open("tests/bigtest.txt", "r") as f:
 
     parser = Parser(tokens)
     try:
-        ast = parser.parse()
+        ast, errors = parser.parse()
+        if errors:
+            for error in errors:
+                print(error)
         graph = draw_ast(ast)
         graph.render("ast/ast_graph")
     except Exception as e:
