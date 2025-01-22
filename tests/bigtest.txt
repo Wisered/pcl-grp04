@@ -28,7 +28,7 @@ def is_prime(n):
   i = i + 6
  return true
 
-print(factorial(5), "coucou")
+print("La factorielle de 5 est :", factorial(5))
 print(fibonacci(10))
 print(is_prime(29))
 

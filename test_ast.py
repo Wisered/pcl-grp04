@@ -110,7 +110,7 @@ def draw_ast(node, graph=None, parent_id=None):
     return graph
 
 
-with open("tests/bigtest.txt", "r") as f:
+with open("tests/bigtest2.txt", "r") as f:
     code = f.read()
     lexer = Lexer(code)
     tokens = lexer.tokenize()

@@ -1,338 +1,272 @@
 digraph {
 	rankdir=TB
-	4375263424 [label=Program]
-	4375261072 [label="FunctionDef\nFunction Name: factorial"]
-	4375263424 -> 4375261072
-	"4375261072_params" [label=Params]
-	4375261072 -> "4375261072_params"
-	4375259056 [label="Identifier\nName: n"]
-	"4375261072_params" -> 4375259056
-	"4375261072_body" [label=Body]
-	4375261072 -> "4375261072_body"
-	4375260736 [label=IfStatement]
-	"4375261072_body" -> 4375260736
-	"4375260736_if" [label=If]
-	4375260736 -> "4375260736_if"
-	4375259728 [label="BinaryOp\nOp: =="]
-	"4375260736_if" -> 4375259728
-	4375368144 [label="Identifier\nName: n"]
-	4375259728 -> 4375368144
-	4375259392 [label="Literal\nValue: 0"]
-	4375259728 -> 4375259392
-	"4375260736_then" [label=Then]
-	4375260736 -> "4375260736_then"
-	4375260064 [label=ReturnStatement]
-	"4375260736_then" -> 4375260064
-	4375368464 [label="Literal\nValue: 1"]
-	4375260064 -> 4375368464
-	"4375260736_else" [label=Else]
-	4375260736 -> "4375260736_else"
-	4375370064 [label=ReturnStatement]
-	"4375260736_else" -> 4375370064
-	4375369744 [label="BinaryOp\nOp: *"]
-	4375370064 -> 4375369744
-	4375368784 [label="Identifier\nName: n"]
-	4375369744 -> 4375368784
-	4375260400 [label="Call\nFunction: factorial"]
-	4375369744 -> 4375260400
-	4368415664 [label="Identifier\nName: factorial"]
-	4375260400 -> 4368415664
-	4375369424 [label="BinaryOp\nOp: -"]
-	4375260400 -> 4375369424
-	4368415968 [label="Identifier\nName: n"]
-	4375369424 -> 4368415968
-	4375369104 [label="Literal\nValue: 1"]
-	4375369424 -> 4375369104
-	4375371984 [label="FunctionDef\nFunction Name: fibonacci"]
-	4375263424 -> 4375371984
-	"4375371984_params" [label=Params]
-	4375371984 -> "4375371984_params"
-	4376036560 [label="Identifier\nName: n"]
-	"4375371984_params" -> 4376036560
-	4375193232 [label="Identifier\nName: memo"]
-	"4375371984_params" -> 4375193232
-	"4375371984_body" [label=Body]
-	4375371984 -> "4375371984_body"
-	4375370704 [label=IfStatement]
-	"4375371984_body" -> 4375370704
-	"4375370704_if" [label=If]
-	4375370704 -> "4375370704_if"
-	4376100944 [label="BinaryOp\nOp: <="]
-	"4375370704_if" -> 4376100944
-	4375193504 [label="Identifier\nName: n"]
-	4376100944 -> 4375193504
-	4368416272 [label="Literal\nValue: 0"]
-	4376100944 -> 4368416272
-	"4375370704_then" [label=Then]
-	4375370704 -> "4375370704_then"
-	4375370384 [label=ReturnStatement]
-	"4375370704_then" -> 4375370384
-	4376101248 [label="Literal\nValue: 0"]
-	4375370384 -> 4376101248
-	4375371024 [label=IfStatement]
-	"4375371984_body" -> 4375371024
-	"4375371024_if" [label=If]
-	4375371024 -> "4375371024_if"
-	4376101552 [label="BinaryOp\nOp: =="]
-	"4375371024_if" -> 4376101552
-	4375144016 [label="Identifier\nName: n"]
-	4376101552 -> 4375144016
-	4376036848 [label="Literal\nValue: 1"]
-	4376101552 -> 4376036848
-	"4375371024_then" [label=Then]
-	4375371024 -> "4375371024_then"
-	4376101856 [label=ReturnStatement]
-	"4375371024_then" -> 4376101856
-	4375193776 [label="Literal\nValue: 1"]
-	4376101856 -> 4375193776
-	4376102464 [label=IfStatement]
-	"4375371984_body" -> 4376102464
-	"4376102464_if" [label=If]
-	4376102464 -> "4376102464_if"
-	4376037136 [label="BinaryOp\nOp: =="]
-	"4376102464_if" -> 4376037136
-	4375144272 [label="Identifier\nName: n"]
-	4376037136 -> 4375144272
-	4375814192 [label="Identifier\nName: memo"]
-	4376037136 -> 4375814192
-	"4376102464_then" [label=Then]
-	4376102464 -> "4376102464_then"
-	4376102160 [label=ReturnStatement]
-	"4376102464_then" -> 4376102160
-	4375261408 [label=Index]
-	4376102160 -> 4375261408
-	4375816112 [label="Identifier\nName: memo"]
-	4375261408 -> 4375816112
-	4375890864 [label="Identifier\nName: n"]
-	4375261408 -> 4375890864
-	"4376102464_else" [label=Else]
-	4376102464 -> "4376102464_else"
-	4375262080 [label=AssignStatement]
-	"4376102464_else" -> 4375262080
-	4375261744 [label=IndexTarget]
-	4375262080 -> 4375261744
-	4375891088 [label="Identifier\nName: fibo"]
-	4375261744 -> 4375891088
-	4375194320 [label="Literal\nValue: 12"]
-	4375261744 -> 4375194320
-	4375194592 [label="BinaryOp\nOp: +"]
-	4375262080 -> 4375194592
-	4375371344 [label=Index]
-	4375194592 -> 4375371344
-	4375974656 [label="Identifier\nName: a"]
-	4375371344 -> 4375974656
-	4375144528 [label="Literal\nValue: 0"]
-	4375371344 -> 4375144528
-	4375371664 [label=Index]
-	4375194592 -> 4375371664
-	4375059664 [label="Identifier\nName: a"]
-	4375371664 -> 4375059664
-	4375144784 [label="Literal\nValue: 1"]
-	4375371664 -> 4375144784
-	4375373584 [label="FunctionDef\nFunction Name: is_prime"]
-	4375263424 -> 4375373584
-	"4375373584_params" [label=Params]
-	4375373584 -> "4375373584_params"
-	4375059856 [label="Identifier\nName: n"]
-	"4375373584_params" -> 4375059856
-	"4375373584_body" [label=Body]
-	4375373584 -> "4375373584_body"
-	4376102768 [label=IfStatement]
-	"4375373584_body" -> 4376102768
-	"4376102768_if" [label=If]
-	4376102768 -> "4376102768_if"
-	4375194864 [label="BinaryOp\nOp: <="]
-	"4376102768_if" -> 4375194864
-	4375273456 [label="Identifier\nName: n"]
-	4375194864 -> 4375273456
-	4375816352 [label="Literal\nValue: 1"]
-	4375194864 -> 4375816352
-	"4376102768_then" [label=Then]
-	4376102768 -> "4376102768_then"
-	4376037424 [label=ReturnStatement]
-	"4376102768_then" -> 4376037424
-	4375273632 [label="Identifier\nName: false"]
-	4376037424 -> 4375273632
-	4376037712 [label=IfStatement]
-	"4375373584_body" -> 4376037712
-	"4376037712_if" [label=If]
-	4376037712 -> "4376037712_if"
-	4375145040 [label="BinaryOp\nOp: <="]
-	"4376037712_if" -> 4375145040
-	4376069136 [label="Identifier\nName: n"]
-	4375145040 -> 4376069136
-	4375816592 [label="Literal\nValue: 3"]
-	4375145040 -> 4375816592
-	"4376037712_then" [label=Then]
-	4376037712 -> "4376037712_then"
-	4375195136 [label=ReturnStatement]
-	"4376037712_then" -> 4375195136
-	4376069296 [label="Identifier\nName: true"]
-	4375195136 -> 4376069296
-	4375195680 [label=IfStatement]
-	"4375373584_body" -> 4375195680
-	"4375195680_if" [label=If]
-	4375195680 -> "4375195680_if"
-	4375891984 [label="BinaryOp\nOp: or"]
-	"4375195680_if" -> 4375891984
-	4375816832 [label="BinaryOp\nOp: =="]
-	4375891984 -> 4375816832
-	4375145296 [label="BinaryOp\nOp: %"]
-	4375816832 -> 4375145296
-	4375599664 [label="Identifier\nName: n"]
-	4375145296 -> 4375599664
-	4375891312 [label="Literal\nValue: 2"]
-	4375145296 -> 4375891312
-	4375891536 [label="Literal\nValue: 0"]
-	4375816832 -> 4375891536
-	4375891760 [label="BinaryOp\nOp: =="]
-	4375891984 -> 4375891760
-	4375817072 [label="BinaryOp\nOp: %"]
-	4375891760 -> 4375817072
-	4375914448 [label="Identifier\nName: n"]
-	4375817072 -> 4375914448
-	4375975072 [label="Literal\nValue: 3"]
-	4375817072 -> 4375975072
-	4375060048 [label="Literal\nValue: 0"]
-	4375891760 -> 4375060048
-	"4375195680_then" [label=Then]
-	4375195680 -> "4375195680_then"
-	4375195408 [label=ReturnStatement]
-	"4375195680_then" -> 4375195408
-	4375915600 [label="Identifier\nName: false"]
-	4375195408 -> 4375915600
-	4375372304 [label=AssignStatement]
-	"4375373584_body" -> 4375372304
-	4376096992 [label="Identifier\nName: i"]
-	4375372304 -> 4376096992
-	4375060240 [label="Literal\nValue: 5"]
-	4375372304 -> 4375060240
-	4375262416 [label=ForStatement]
-	"4375373584_body" -> 4375262416
-	"4375262416_for" [label=For]
-	4375262416 -> "4375262416_for"
-	"4375262416_var" [label=Var]
-	"4375262416_for" -> "4375262416_var"
-	4376097104 [label="Identifier\nName: i"]
-	"4375262416_var" -> 4376097104
-	"4375262416_iterable" [label=Iterable]
-	"4375262416_for" -> "4375262416_iterable"
-	4375372944 [label="Call\nFunction: range"]
-	"4375262416_iterable" -> 4375372944
-	4365233680 [label="Identifier\nName: range"]
-	4375372944 -> 4365233680
-	4375372624 [label="Call\nFunction: len"]
-	4375372944 -> 4375372624
-	4375704592 [label="Identifier\nName: len"]
-	4375372624 -> 4375704592
-	4365555248 [label="Identifier\nName: truc"]
-	4375372624 -> 4365555248
-	"4375262416_body" [label=Body]
-	"4375262416_for" -> "4375262416_body"
-	4375195952 [label=IfStatement]
-	"4375262416_body" -> 4375195952
-	"4375195952_if" [label=If]
-	4375195952 -> "4375195952_if"
-	4376069616 [label="BinaryOp\nOp: or"]
-	"4375195952_if" -> 4376069616
-	4375060432 [label="BinaryOp\nOp: =="]
-	4376069616 -> 4375060432
-	4375975280 [label="BinaryOp\nOp: %"]
-	4375060432 -> 4375975280
-	4376010240 [label="Identifier\nName: n"]
-	4375975280 -> 4376010240
-	4376011120 [label="Identifier\nName: i"]
-	4375975280 -> 4376011120
-	4375273808 [label="Literal\nValue: 0"]
-	4375060432 -> 4375273808
-	4375274336 [label="BinaryOp\nOp: =="]
-	4376069616 -> 4375274336
-	4375274160 [label="BinaryOp\nOp: %"]
-	4375274336 -> 4375274160
-	4376011200 [label="Identifier\nName: n"]
-	4375274160 -> 4376011200
-	4375060624 [label="BinaryOp\nOp: +"]
-	4375274160 -> 4375060624
-	4376011280 [label="Identifier\nName: i"]
-	4375060624 -> 4376011280
-	4375273984 [label="Literal\nValue: 2"]
-	4375060624 -> 4375273984
-	4376069456 [label="Literal\nValue: 0"]
-	4375274336 -> 4376069456
-	"4375195952_then" [label=Then]
-	4375195952 -> "4375195952_then"
-	4375145552 [label=ReturnStatement]
-	"4375195952_then" -> 4375145552
-	4376011360 [label="Identifier\nName: false"]
-	4375145552 -> 4376011360
-	4375373264 [label=AssignStatement]
-	"4375262416_body" -> 4375373264
-	4376011440 [label="Identifier\nName: i"]
-	4375373264 -> 4376011440
-	4376069936 [label="BinaryOp\nOp: +"]
-	4375373264 -> 4376069936
-	4376011520 [label="Identifier\nName: i"]
-	4376069936 -> 4376011520
-	4376069776 [label="Literal\nValue: 6"]
-	4376069936 -> 4376069776
-	4375145808 [label=ReturnStatement]
-	"4375373584_body" -> 4375145808
-	4376011600 [label="Identifier\nName: true"]
-	4375145808 -> 4376011600
-	4375262752 [label=PrintStatement]
-	4375263424 -> 4375262752
-	4376103072 [label="Call\nFunction: factorial"]
-	4375262752 -> 4376103072
-	4376011680 [label="Identifier\nName: factorial"]
-	4376103072 -> 4376011680
-	4375599808 [label="Literal\nValue: 5"]
-	4376103072 -> 4375599808
-	4375373904 [label=PrintStatement]
-	4375263424 -> 4375373904
-	4376103376 [label="Call\nFunction: fibonacci"]
-	4375373904 -> 4376103376
-	4376011760 [label="Identifier\nName: fibonacci"]
-	4376103376 -> 4376011760
-	4375916240 [label="Literal\nValue: 10"]
-	4376103376 -> 4375916240
-	4375374224 [label=PrintStatement]
-	4375263424 -> 4375374224
-	4376038000 [label="Call\nFunction: is_prime"]
-	4375374224 -> 4376038000
-	4376011840 [label="Identifier\nName: is_prime"]
-	4376038000 -> 4376011840
-	4375916368 [label="Literal\nValue: 29"]
-	4376038000 -> 4375916368
-	4375374544 [label=ForStatement]
-	4375263424 -> 4375374544
-	"4375374544_for" [label=For]
-	4375374544 -> "4375374544_for"
-	"4375374544_var" [label=Var]
-	"4375374544_for" -> "4375374544_var"
-	4376011920 [label="Identifier\nName: x"]
-	"4375374544_var" -> 4376011920
-	"4375374544_iterable" [label=Iterable]
-	"4375374544_for" -> "4375374544_iterable"
-	4375263088 [label=List]
-	"4375374544_iterable" -> 4375263088
-	4376097216 [label="Literal\nValue: 1"]
-	4375263088 -> 4376097216
-	4376097328 [label="Literal\nValue: 2"]
-	4375263088 -> 4376097328
-	4375705840 [label="Literal\nValue: 3"]
-	4375263088 -> 4375705840
-	4375705744 [label="Literal\nValue: 4"]
-	4375263088 -> 4375705744
-	4376012000 [label="Literal\nValue: 5"]
-	4375263088 -> 4376012000
-	"4375374544_body" [label=Body]
-	"4375374544_for" -> "4375374544_body"
-	4376103680 [label=PrintStatement]
-	"4375374544_body" -> 4376103680
-	4375599952 [label="BinaryOp\nOp: *"]
-	4376103680 -> 4375599952
-	4376012080 [label="Identifier\nName: x"]
-	4375599952 -> 4376012080
-	4376012160 [label="Identifier\nName: x"]
-	4375599952 -> 4376012160
+	4666257168 [label=Program]
+	4662229648 [label="FunctionDef\nFunction Name: sum_of_squares"]
+	4666257168 -> 4662229648
+	"4662229648_params" [label=Params]
+	4662229648 -> "4662229648_params"
+	4666248912 [label="Identifier\nName: n"]
+	"4662229648_params" -> 4666248912
+	"4662229648_body" [label=Body]
+	4662229648 -> "4662229648_body"
+	4666249616 [label=IfStatement]
+	"4662229648_body" -> 4666249616
+	"4666249616_if" [label=If]
+	4666249616 -> "4666249616_if"
+	4662036176 [label="BinaryOp\nOp: =="]
+	"4666249616_if" -> 4662036176
+	4662134608 [label="Identifier\nName: n"]
+	4662036176 -> 4662134608
+	4662229328 [label="Literal\nValue: 0"]
+	4662036176 -> 4662229328
+	"4666249616_then" [label=Then]
+	4666249616 -> "4666249616_then"
+	4661940112 [label=ReturnStatement]
+	"4666249616_then" -> 4661940112
+	4661938128 [label="Literal\nValue: 0"]
+	4661940112 -> 4661938128
+	"4666249616_else" [label=Else]
+	4666249616 -> "4666249616_else"
+	4666249552 [label=ReturnStatement]
+	"4666249616_else" -> 4666249552
+	4662248848 [label="BinaryOp\nOp: +"]
+	4666249552 -> 4662248848
+	4666249104 [label="BinaryOp\nOp: *"]
+	4662248848 -> 4666249104
+	4666249040 [label="Identifier\nName: n"]
+	4666249104 -> 4666249040
+	4663245648 [label="Identifier\nName: n"]
+	4666249104 -> 4663245648
+	4666249488 [label="Call\nFunction: sum_of_squares"]
+	4662248848 -> 4666249488
+	4666249168 [label="Identifier\nName: sum_of_squares"]
+	4666249488 -> 4666249168
+	4666249424 [label="BinaryOp\nOp: -"]
+	4666249488 -> 4666249424
+	4666249296 [label="Identifier\nName: n"]
+	4666249424 -> 4666249296
+	4666249360 [label="Literal\nValue: 1"]
+	4666249424 -> 4666249360
+	4666251024 [label="FunctionDef\nFunction Name: reverse_string"]
+	4666257168 -> 4666251024
+	"4666251024_params" [label=Params]
+	4666251024 -> "4666251024_params"
+	4666249744 [label="Identifier\nName: s"]
+	"4666251024_params" -> 4666249744
+	"4666251024_body" [label=Body]
+	4666251024 -> "4666251024_body"
+	4666250960 [label=IfStatement]
+	"4666251024_body" -> 4666250960
+	"4666250960_if" [label=If]
+	4666250960 -> "4666250960_if"
+	4666250000 [label="BinaryOp\nOp: =="]
+	"4666250960_if" -> 4666250000
+	4666249872 [label="Identifier\nName: s"]
+	4666250000 -> 4666249872
+	4666249936 [label="Literal\nValue: "]
+	4666250000 -> 4666249936
+	"4666250960_then" [label=Then]
+	4666250960 -> "4666250960_then"
+	4666250192 [label=ReturnStatement]
+	"4666250960_then" -> 4666250192
+	4666250128 [label="Literal\nValue: "]
+	4666250192 -> 4666250128
+	"4666250960_else" [label=Else]
+	4666250960 -> "4666250960_else"
+	4666250896 [label=ReturnStatement]
+	"4666250960_else" -> 4666250896
+	4666250832 [label="BinaryOp\nOp: +"]
+	4666250896 -> 4666250832
+	4661937744 [label="Call\nFunction: reverse_string"]
+	4666250832 -> 4661937744
+	4666250320 [label="Identifier\nName: reverse_string"]
+	4661937744 -> 4666250320
+	4666250576 [label=Index]
+	4661937744 -> 4666250576
+	4666250448 [label="Identifier\nName: s"]
+	4666250576 -> 4666250448
+	4666250512 [label="Literal\nValue: 1"]
+	4666250576 -> 4666250512
+	4666250768 [label=Index]
+	4666250832 -> 4666250768
+	4666250640 [label="Identifier\nName: s"]
+	4666250768 -> 4666250640
+	4666250704 [label="Literal\nValue: 0"]
+	4666250768 -> 4666250704
+	4666252048 [label="FunctionDef\nFunction Name: is_even"]
+	4666257168 -> 4666252048
+	"4666252048_params" [label=Params]
+	4666252048 -> "4666252048_params"
+	4666251152 [label="Identifier\nName: n"]
+	"4666252048_params" -> 4666251152
+	"4666252048_body" [label=Body]
+	4666252048 -> "4666252048_body"
+	4666251984 [label=IfStatement]
+	"4666252048_body" -> 4666251984
+	"4666251984_if" [label=If]
+	4666251984 -> "4666251984_if"
+	4666251536 [label="BinaryOp\nOp: =="]
+	"4666251984_if" -> 4666251536
+	4666251408 [label="BinaryOp\nOp: %"]
+	4666251536 -> 4666251408
+	4666251280 [label="Identifier\nName: n"]
+	4666251408 -> 4666251280
+	4666251344 [label="Literal\nValue: 2"]
+	4666251408 -> 4666251344
+	4666251472 [label="Literal\nValue: 0"]
+	4666251536 -> 4666251472
+	"4666251984_then" [label=Then]
+	4666251984 -> "4666251984_then"
+	4666251728 [label=ReturnStatement]
+	"4666251984_then" -> 4666251728
+	4666251664 [label="Identifier\nName: true"]
+	4666251728 -> 4666251664
+	"4666251984_else" [label=Else]
+	4666251984 -> "4666251984_else"
+	4666251920 [label=ReturnStatement]
+	"4666251984_else" -> 4666251920
+	4666251856 [label="Identifier\nName: false"]
+	4666251920 -> 4666251856
+	4666252624 [label="FunctionDef\nFunction Name: multiply_by_three"]
+	4666257168 -> 4666252624
+	"4666252624_params" [label=Params]
+	4666252624 -> "4666252624_params"
+	4666252240 [label="Identifier\nName: x"]
+	"4666252624_params" -> 4666252240
+	"4666252624_body" [label=Body]
+	4666252624 -> "4666252624_body"
+	4666252560 [label=ReturnStatement]
+	"4666252624_body" -> 4666252560
+	4666252496 [label="BinaryOp\nOp: *"]
+	4666252560 -> 4666252496
+	4666252368 [label="Identifier\nName: x"]
+	4666252496 -> 4666252368
+	4666252432 [label="Literal\nValue: 3"]
+	4666252496 -> 4666252432
+	4666254160 [label="FunctionDef\nFunction Name: find_max"]
+	4666257168 -> 4666254160
+	"4666254160_params" [label=Params]
+	4666254160 -> "4666254160_params"
+	4666252752 [label="Identifier\nName: lst"]
+	"4666254160_params" -> 4666252752
+	"4666254160_body" [label=Body]
+	4666254160 -> "4666254160_body"
+	4666253136 [label=AssignStatement]
+	"4666254160_body" -> 4666253136
+	4666252880 [label="Identifier\nName: max_val"]
+	4666253136 -> 4666252880
+	4666253072 [label=Index]
+	4666253136 -> 4666253072
+	4666252944 [label="Identifier\nName: lst"]
+	4666253072 -> 4666252944
+	4666253008 [label="Literal\nValue: 0"]
+	4666253072 -> 4666253008
+	4666253968 [label=ForStatement]
+	"4666254160_body" -> 4666253968
+	"4666253968_for" [label=For]
+	4666253968 -> "4666253968_for"
+	"4666253968_var" [label=Var]
+	"4666253968_for" -> "4666253968_var"
+	4666253200 [label="Identifier\nName: num"]
+	"4666253968_var" -> 4666253200
+	"4666253968_iterable" [label=Iterable]
+	"4666253968_for" -> "4666253968_iterable"
+	4666253264 [label="Identifier\nName: lst"]
+	"4666253968_iterable" -> 4666253264
+	"4666253968_body" [label=Body]
+	"4666253968_for" -> "4666253968_body"
+	4666253904 [label=IfStatement]
+	"4666253968_body" -> 4666253904
+	"4666253904_if" [label=If]
+	4666253904 -> "4666253904_if"
+	4666253584 [label="BinaryOp\nOp: >"]
+	"4666253904_if" -> 4666253584
+	4666253392 [label="Identifier\nName: num"]
+	4666253584 -> 4666253392
+	4666253456 [label="Identifier\nName: max_val"]
+	4666253584 -> 4666253456
+	"4666253904_then" [label=Then]
+	4666253904 -> "4666253904_then"
+	4666253840 [label=AssignStatement]
+	"4666253904_then" -> 4666253840
+	4666253712 [label="Identifier\nName: max_val"]
+	4666253840 -> 4666253712
+	4666253776 [label="Identifier\nName: num"]
+	4666253840 -> 4666253776
+	4666254096 [label=ReturnStatement]
+	"4666254160_body" -> 4666254096
+	4666254032 [label="Identifier\nName: max_val"]
+	4666254096 -> 4666254032
+	4666254544 [label=PrintStatement]
+	4666257168 -> 4666254544
+	4666254480 [label="Call\nFunction: sum_of_squares"]
+	4666254544 -> 4666254480
+	4666254288 [label="Identifier\nName: sum_of_squares"]
+	4666254480 -> 4666254288
+	4666254416 [label="Literal\nValue: 4"]
+	4666254480 -> 4666254416
+	4666254928 [label=PrintStatement]
+	4666257168 -> 4666254928
+	4666254864 [label="Call\nFunction: reverse_string"]
+	4666254928 -> 4666254864
+	4666254672 [label="Identifier\nName: reverse_string"]
+	4666254864 -> 4666254672
+	4666254800 [label="Literal\nValue: hello"]
+	4666254864 -> 4666254800
+	4666255312 [label=PrintStatement]
+	4666257168 -> 4666255312
+	4666255248 [label="Call\nFunction: is_even"]
+	4666255312 -> 4666255248
+	4666255056 [label="Identifier\nName: is_even"]
+	4666255248 -> 4666255056
+	4666255184 [label="Literal\nValue: 8"]
+	4666255248 -> 4666255184
+	4666255696 [label=PrintStatement]
+	4666257168 -> 4666255696
+	4666255632 [label="Call\nFunction: multiply_by_three"]
+	4666255696 -> 4666255632
+	4666255440 [label="Identifier\nName: multiply_by_three"]
+	4666255632 -> 4666255440
+	4666255568 [label="Literal\nValue: 6"]
+	4666255632 -> 4666255568
+	4666257040 [label=ForStatement]
+	4666257168 -> 4666257040
+	"4666257040_for" [label=For]
+	4666257040 -> "4666257040_for"
+	"4666257040_var" [label=Var]
+	"4666257040_for" -> "4666257040_var"
+	4666255760 [label="Identifier\nName: x"]
+	"4666257040_var" -> 4666255760
+	"4666257040_iterable" [label=Iterable]
+	"4666257040_for" -> "4666257040_iterable"
+	4666256272 [label=List]
+	"4666257040_iterable" -> 4666256272
+	4666255888 [label="Literal\nValue: 1"]
+	4666256272 -> 4666255888
+	4666255952 [label="Literal\nValue: 2"]
+	4666256272 -> 4666255952
+	4666256016 [label="Literal\nValue: 3"]
+	4666256272 -> 4666256016
+	4666256080 [label="Literal\nValue: 4"]
+	4666256272 -> 4666256080
+	4666256144 [label="Literal\nValue: 5"]
+	4666256272 -> 4666256144
+	"4666257040_body" [label=Body]
+	"4666257040_for" -> "4666257040_body"
+	4666256976 [label=PrintStatement]
+	"4666257040_body" -> 4666256976
+	4666256912 [label="Call\nFunction: find_max"]
+	4666256976 -> 4666256912
+	4666256400 [label="Identifier\nName: find_max"]
+	4666256912 -> 4666256400
+	4666256848 [label=List]
+	4666256912 -> 4666256848
+	4666256592 [label="Identifier\nName: x"]
+	4666256848 -> 4666256592
+	4666256656 [label="Literal\nValue: 2"]
+	4666256848 -> 4666256656
+	4666256720 [label="Literal\nValue: 7"]
+	4666256848 -> 4666256720
+	4666256784 [label="Literal\nValue: 3"]
+	4666256848 -> 4666256784
 }
